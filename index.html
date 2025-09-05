@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Manager</title>
+    <style>
+        :root {
+            --primary: #5d4a9e;
+            --secondary: #9370DB;
+            --accent: #E67E22;
+            --light: #f5f5f5;
+            --dark: #333;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f0f5;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+        
+        .mode-toggle {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px;
+            border-radius: 50px;
+        }
+        
+        .mode-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .mode-btn.active {
+            background-color: white;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        
+        .mode-btn:not(.active) {
+            background-color: transparent;
+            color: white;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 25px;
+        }
+        
+        .sidebar {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .movie-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        label {
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        button {
+            padding: 12px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        
+        .movies-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .movies-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            width: 250px;
+            font-size: 0.9rem;
+        }
+        
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .movie-card {
+            background: linear-gradient(to bottom, #f9f9f9, #fff);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            border-top: 4px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.12);
+        }
+        
+        .movie-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .movie-card:hover::after {
+            opacity: 1;
+        }
+        
+        .movie-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .movie-director {
+            font-style: italic;
+            margin-bottom: 12px;
+            color: #666;
+        }
+        
+        .movie-details {
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .movie-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .btn-edit {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .import-export {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .status-available {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .status-unavailable {
+            color: var(--danger);
+            font-weight: bold;
+        }
+        
+        .watch-status {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .watched {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .unwatched {
+            background-color: #ddd;
+            color: #666;
+        }
+        
+        .rating {
+            color: var(--warning);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .rating-stars {
+            color: var(--warning);
+            margin-left: 5px;
+        }
+        
+        .movie-year {
+            background-color: var(--secondary);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            display: inline-block;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+        
+        @media (max-width: 600px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .movies-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .movies-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #777;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 15px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Movie Manager</h1>
+            <div class="mode-toggle">
+                <button id="libraryModeBtn" class="mode-btn">Library Mode</button>
+                <button id="personalModeBtn" class="mode-btn">Personal Mode</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="sidebar">
+                <h2 id="formTitle">Add New Movie</h2>
+                <form id="movieForm" class="movie-form">
+                    <div class="form-group">
+                        <label for="title">Title</label>
+                        <input type="text" id="title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="director">Director</label>
+                        <input type="text" id="director" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="year">Year</label>
+                        <input type="number" id="year" min="1900" max="2030" required>
+                    </div>
+                    
+                    <!-- Library Mode Fields -->
+                    <div id="libraryFields">
+                        <div class="form-group">
+                            <label for="format">Format</label>
+                            <select id="format">
+                                <option value="DVD">DVD</option>
+                                <option value="Blu-ray">Blu-ray</option>
+                                <option value="4K UHD">4K UHD</option>
+                                <option value="Digital">Digital</option>
+                                <option value="VHS">VHS (Vintage)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="refId">Reference ID</label>
+                            <input type="text" id="refId">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location">Storage Location</label>
+                            <input type="text" id="location" placeholder="e.g., Shelf A, Box 3">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="availability">Availability</label>
+                            <select id="availability">
+                                <option value="available">Available</option>
+                                <option value="unavailable">Checked Out</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Personal Mode Fields -->
+                    <div id="personalFields" class="hidden">
+                        <div class="form-group">
+                            <label for="watchStatus">Watch Status</label>
+                            <select id="watchStatus">
+                                <option value="watched">Watched</option>
+                                <option value="unwatched">Not Watched</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rating">Rating (1-5)</label>
+                            <select id="rating">
+                                <option value="1">1 Star</option>
+                                <option value="2">2 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="5">5 Stars</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="review">Personal Review</label>
+                            <textarea id="review" rows="3" placeholder="Your thoughts on the movie..."></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" id="submitBtn">Add Movie</button>
+                    <button type="button" id="cancelEditBtn" class="hidden">Cancel Edit</button>
+                </form>
+                
+                <div class="import-export">
+                    <h3>Data Management</h3>
+                    <button id="exportBtn">Export Data</button>
+                    <div class="form-group">
+                        <label for="importFile">Import Data</label>
+                        <input type="file" id="importFile" accept=".json">
+                    </div>
+                    <button id="importBtn">Import</button>
+                </div>
+            </div>
+            
+            <div class="movies-container">
+                <div class="movies-header">
+                    <h2 id="moviesTitle">Your Movies</h2>
+                    <input type="text" id="searchInput" class="search-box" placeholder="Search movies...">
+                </div>
+                
+                <div id="moviesGrid" class="movies-grid">
+                    <!-- Movies will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const libraryModeBtn = document.getElementById('libraryModeBtn');
+            const personalModeBtn = document.getElementById('personalModeBtn');
+            const libraryFields = document.getElementById('libraryFields');
+            const personalFields = document.getElementById('personalFields');
+            const formTitle = document.getElementById('formTitle');
+            const moviesTitle = document.getElementById('moviesTitle');
+            const movieForm = document.getElementById('movieForm');
+            const cancelEditBtn = document.getElementById('cancelEditBtn');
+            const moviesGrid = document.getElementById('moviesGrid');
+            const searchInput = document.getElementById('searchInput');
+            const exportBtn = document.getElementById('exportBtn');
+            const importBtn = document.getElementById('importBtn');
+            const importFile = document.getElementById('importFile');
+            
+            // State
+            let currentMode = 'library';
+            let movies = [];
+            let editingMovieId = null;
+            
+            // Initialize app
+            function init() {
+                // Check for saved mode in localStorage
+                const savedMode = localStorage.getItem('movieManagerMode');
+                if (savedMode) {
+                    currentMode = savedMode;
+                } else {
+                    // First use - set default mode and save it
+                    currentMode = 'library';
+                    localStorage.setItem('movieManagerMode', currentMode);
+                }
+                
+                updateModeUI();
+                loadMovies();
+                renderMovies();
+                
+                // Event listeners
+                libraryModeBtn.addEventListener('click', () => switchMode('library'));
+                personalModeBtn.addEventListener('click', () => switchMode('personal'));
+                movieForm.addEventListener('submit', handleFormSubmit);
+                cancelEditBtn.addEventListener('click', cancelEdit);
+                searchInput.addEventListener('input', renderMovies);
+                exportBtn.addEventListener('click', exportData);
+                importBtn.addEventListener('click', importData);
+            }
+            
+            // Switch between library and personal mode
+            function switchMode(mode) {
+                currentMode = mode;
+                localStorage.setItem('movieManagerMode', mode);
+                updateModeUI();
+                renderMovies();
+            }
+            
+            // Update UI based on current mode
+            function updateModeUI() {
+                // Update mode buttons
+                libraryModeBtn.classList.toggle('active', currentMode === 'library');
+                personalModeBtn.classList.toggle('active', currentMode === 'personal');
+                
+                // Update form fields
+                if (currentMode === 'library') {
+                    libraryFields.classList.remove('hidden');
+                    personalFields.classList.add('hidden');
+                    formTitle.textContent = 'Add Library Movie';
+                    moviesTitle.textContent = 'Movie Library';
+                } else {
+                    libraryFields.classList.add('hidden');
+                    personalFields.classList.remove('hidden');
+                    formTitle.textContent = 'Add Personal Movie';
+                    moviesTitle.textContent = 'Personal Movies';
+                }
+                
+                // Reset form
+                cancelEdit();
+            }
+            
+            // Handle form submission
+            function handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const movieData = {
+                    id: editingMovieId || Date.now().toString(),
+                    title: document.getElementById('title').value,
+                    director: document.getElementById('director').value,
+                    year: document.getElementById('year').value,
+                    mode: currentMode,
+                    timestamp: new Date().toISOString()
+                };
+                
+                if (currentMode === 'library') {
+                    movieData.format = document.getElementById('format').value;
+                    movieData.refId = document.getElementById('refId').value;
+                    movieData.location = document.getElementById('location').value;
+                    movieData.availability = document.getElementById('availability').value;
+                } else {
+                    movieData.watchStatus = document.getElementById('watchStatus').value;
+                    movieData.rating = document.getElementById('rating').value;
+                    movieData.review = document.getElementById('review').value;
+                }
+                
+                if (editingMovieId) {
+                    // Update existing movie
+                    const index = movies.findIndex(movie => movie.id === editingMovieId);
+                    if (index !== -1) {
+                        movies[index] = movieData;
+                    }
+                } else {
+                    // Add new movie
+                    movies.push(movieData);
+                }
+                
+                saveMovies();
+                renderMovies();
+                cancelEdit();
+                movieForm.reset();
+            }
+            
+            // Cancel edit mode
+            function cancelEdit() {
+                editingMovieId = null;
+                document.getElementById('submitBtn').textContent = 'Add Movie';
+                cancelEditBtn.classList.add('hidden');
+                movieForm.reset();
+            }
+            
+            // Edit a movie
+            function editMovie(id) {
+                const movie = movies.find(movie => movie.id === id);
+                if (!movie) return;
+                
+                editingMovieId = id;
+                document.getElementById('title').value = movie.title;
+                document.getElementById('director').value = movie.director;
+                document.getElementById('year').value = movie.year;
+                
+                if (movie.mode === 'library') {
+                    document.getElementById('format').value = movie.format || 'DVD';
+                    document.getElementById('refId').value = movie.refId || '';
+                    document.getElementById('location').value = movie.location || '';
+                    document.getElementById('availability').value = movie.availability || 'available';
+                } else {
+                    document.getElementById('watchStatus').value = movie.watchStatus || 'unwatched';
+                    document.getElementById('rating').value = movie.rating || '3';
+                    document.getElementById('review').value = movie.review || '';
+                }
+                
+                document.getElementById('submitBtn').textContent = 'Update Movie';
+                cancelEditBtn.classList.remove('hidden');
+            }
+            
+            // Delete a movie
+            function deleteMovie(id) {
+                if (confirm('Are you sure you want to delete this movie?')) {
+                    movies = movies.filter(movie => movie.id !== id);
+                    saveMovies();
+                    renderMovies();
+                }
+            }
+            
+            // Render movies based on current mode and search
+            function renderMovies() {
+                const searchTerm = searchInput.value.toLowerCase();
+                
+                // Filter movies by mode and search term
+                const filteredMovies = movies.filter(movie => {
+                    if (movie.mode !== currentMode) return false;
+                    if (!searchTerm) return true;
+                    
+                    return (
+                        movie.title.toLowerCase().includes(searchTerm) ||
+                        movie.director.toLowerCase().includes(searchTerm) ||
+                        (movie.format && movie.format.toLowerCase().includes(searchTerm)) ||
+                        (movie.refId && movie.refId.toLowerCase().includes(searchTerm))
+                    );
+                });
+                
+                // Clear the grid
+                moviesGrid.innerHTML = '';
+                
+                // Add movies to grid
+                if (filteredMovies.length === 0) {
+                    moviesGrid.innerHTML = `
+                        <div class="empty-state">
+                            <i>🎬</i>
+                            <h3>No movies found</h3>
+                            <p>Add some movies to get started!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                filteredMovies.forEach(movie => {
+                    const movieCard = document.createElement('div');
+                    movieCard.className = 'movie-card';
+                    
+                    let detailsHTML = '';
+                    
+                    if (movie.mode === 'library') {
+                        detailsHTML = `
+                            <div class="movie-details">
+                                <div>Format: ${movie.format || 'N/A'}</div>
+                                <div>Ref ID: ${movie.refId || 'N/A'}</div>
+                                <div>Location: ${movie.location || 'N/A'}</div>
+                                <div class="status-${movie.availability}">${movie.availability === 'available' ? 'Available' : 'Checked Out'}</div>
+                            </div>
+                        `;
+                    } else {
+                        detailsHTML = `
+                            <div class="movie-details">
+                                <div>
+                                    Status: <span class="watch-status ${movie.watchStatus}">${movie.watchStatus}</span>
+                                </div>
+                                <div class="rating">
+                                    Rating: 
+                                    <span class="rating-stars">${'★'.repeat(movie.rating)}${'☆'.repeat(5 - movie.rating)}</span>
+                                </div>
+                                ${movie.review ? `<div>Review: "${movie.review}"</div>` : ''}
+                            </div>
+                        `;
+                    }
+                    
+                    movieCard.innerHTML = `
+                        <div class="movie-title">${movie.title}</div>
+                        <div class="movie-director">Directed by ${movie.director}</div>
+                        <div class="movie-year">${movie.year}</div>
+                        ${detailsHTML}
+                        <div class="movie-actions">
+                            <button class="action-btn btn-edit" onclick="editMovie('${movie.id}')">Edit</button>
+                            <button class="action-btn btn-delete" onclick="deleteMovie('${movie.id}')">Delete</button>
+                        </div>
+                    `;
+                    
+                    moviesGrid.appendChild(movieCard);
+                });
+            }
+            
+            // Save movies to localStorage
+            function saveMovies() {
+                localStorage.setItem('movieManagerMovies', JSON.stringify(movies));
+            }
+            
+            // Load movies from localStorage
+            function loadMovies() {
+                const savedMovies = localStorage.getItem('movieManagerMovies');
+                if (savedMovies) {
+                    movies = JSON.parse(savedMovies);
+                }
+            }
+            
+            // Export data as JSON file
+            function exportData() {
+                const dataStr = JSON.stringify(movies, null, 2);
+                const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+                
+                const exportFileDefaultName = 'movies.json';
+                
+                const linkElement = document.createElement('a');
+                linkElement.setAttribute('href', dataUri);
+                linkElement.setAttribute('download', exportFileDefaultName);
+                linkElement.click();
+            }
+            
+            // Import data from JSON file
+            function importData() {
+                if (!importFile.files.length) {
+                    alert('Please select a file to import');
+                    return;
+                }
+                
+                const file = importFile.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const importedMovies = JSON.parse(e.target.result);
+                        
+                        if (!Array.isArray(importedMovies)) {
+                            throw new Error('Invalid data format');
+                        }
+                        
+                        if (confirm('This will replace your current movies. Continue?')) {
+                            movies = importedMovies;
+                            saveMovies();
+                            renderMovies();
+                            alert('Movies imported successfully!');
+                        }
+                    } catch (error) {
+                        alert('Error importing movies: ' + error.message);
+                    }
+                };
+                
+                reader.readAsText(file);
+            }
+            
+            // Make functions available globally for onclick attributes
+            window.editMovie = editMovie;
+            window.deleteMovie = deleteMovie;
+            
+            // Initialize the app
+            init();
+        });
+    </script>
+</body>
+</html>
